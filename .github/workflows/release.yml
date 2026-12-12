@@ -1,6 +1,8 @@
 name: release
 
 on:
+  schedule:
+    - cron: '0 2 * * *' # daily at 02:00 UTC (before s8ga/repo collect at 03:17 UTC)
   repository_dispatch:
     types: [upstream_release]
   push:
