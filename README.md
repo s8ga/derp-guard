@@ -28,7 +28,9 @@ Operational behavior:
 
 ## Install
 
-Shared APT repo (hosted at [s8ga/repo](https://github.com/s8ga/repo); a scheduled collector picks up new releases automatically):
+Shared APT & DNF repo (hosted at [s8ga/repo](https://github.com/s8ga/repo); a scheduled collector picks up new releases automatically):
+
+**Debian / Ubuntu (APT):**
 
 ```bash
 echo "deb [trusted=yes] https://s8ga.github.io/repo/deb/ ./" \
@@ -36,7 +38,20 @@ echo "deb [trusted=yes] https://s8ga.github.io/repo/deb/ ./" \
 sudo apt update && sudo apt install derp-guard
 ```
 
-Unsigned on purpose: everything is served over authenticated HTTPS from GitHub Pages by the same account that builds the packages, so signatures add no real protection here. Alternatively grab the deb directly from [Releases](https://github.com/s8ga/derp-guard/releases).
+**Fedora / RHEL / Rocky / Alma (DNF):**
+
+```bash
+sudo tee /etc/yum.repos.d/s8ga.repo <<'EOF'
+[s8ga]
+name=s8ga
+baseurl=https://s8ga.github.io/repo/rpm/
+enabled=1
+gpgcheck=0
+EOF
+sudo dnf install derp-guard
+```
+
+Unsigned on purpose: everything is served over authenticated HTTPS from GitHub Pages by the same account that builds the packages, so signatures add no real protection here. Alternatively grab the `.deb` or `.rpm` directly from [Releases](https://github.com/s8ga/derp-guard/releases).
 
 What gets installed: `/usr/bin/derp-guard` (this repo), `/usr/libexec/derper` (official binary), `/etc/derp-guard/config.toml` (noreplace, survives upgrades, `root:derp-guard` 0640), and `derp-guard.service` (runs as unprivileged system user `derp-guard`).
 

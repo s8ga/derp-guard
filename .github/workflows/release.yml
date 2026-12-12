@@ -84,6 +84,7 @@ jobs:
             )
             GOARCH=${ARCH} go build -ldflags="-s -w" -o build/derp-guard .
             NFPM_ARCH=${ARCH} DEB_VERSION=${DEB_VERSION} nfpm package -f packaging/nfpm.yaml -p deb -t dist/
+            NFPM_ARCH=${ARCH} DEB_VERSION=${DEB_VERSION} nfpm package -f packaging/nfpm.yaml -p rpm -t dist/
             rm -rf ts-src
           done
           ls -lh dist/
@@ -93,7 +94,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${RELEASE_TAG}" dist/*.deb \
+          gh release create "${RELEASE_TAG}" dist/*.deb dist/*.rpm \
             --title "v${DEB_VERSION} (Tailscale ${TS_TAG})" \
             --generate-notes
 

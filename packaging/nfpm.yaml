@@ -1,6 +1,8 @@
-# nfpm packaging config: produces derp-guard_<DEB_VERSION>_<NFPM_ARCH>.deb
+# nfpm packaging config: produces derp-guard_<DEB_VERSION>_<NFPM_ARCH>.deb and
+# derp-guard-<VERSION>-<RELEASE>.<RPM_ARCH>.rpm
 # Usage (env vars are injected by CI):
 #   NFPM_ARCH=amd64 DEB_VERSION=1.82.0-42 nfpm package -f packaging/nfpm.yaml -p deb -t dist/
+#   NFPM_ARCH=amd64 DEB_VERSION=1.82.0-42 nfpm package -f packaging/nfpm.yaml -p rpm -t dist/
 name: derp-guard
 arch: ${NFPM_ARCH}
 platform: linux
@@ -37,6 +39,6 @@ contents:
       mode: 0640
 
   - src: ./packaging/derp-guard.service
-    dst: /lib/systemd/system/derp-guard.service
+    dst: /usr/lib/systemd/system/derp-guard.service
     file_info:
       mode: 0644
