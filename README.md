@@ -2,7 +2,7 @@
 
 The unmodified upstream [derper](https://github.com/tailscale/tailscale/tree/main/cmd/derper) plus a cross-tailnet admission controller, packaged as a single deb (`derp-guard`).
 
-The problem it solves: you and your friends each have your own Tailscale tailnet and don't want to merge them, but want to share one self-hosted DERP server. Each friend provides a read-only OAuth client (`devices:core:read`); derp-guard periodically pulls every tailnet's device list and only admits devices that are authorized and not shared in externally. derper itself is untouched — CI builds it from the upstream tag — and admission goes through its existing `--verify-client-url` hook, with `--verify-client-url-fail-open=false` passed explicitly: if the admission service is unreachable, connections are refused, not allowed.
+The problem it solves: you and your friends each have your own Tailscale tailnet and don't want to merge them, but want to share one self-hosted DERP server. Each friend provides a read-only OAuth client (`devices:core:read`); derp-guard periodically pulls every tailnet's device list and only admits devices that are authorized and not shared in externally. derper itself is untouched — [s8ga/repo](https://github.com/s8ga/repo) builds it from the upstream tag — and admission goes through its existing `--verify-client-url` hook, with `--verify-client-url-fail-open=false` passed explicitly: if the admission service is unreachable, connections are refused, not allowed.
 
 ## How it works
 
@@ -28,7 +28,7 @@ Operational behavior:
 
 ## Install
 
-Shared APT & DNF repo (hosted at [s8ga/repo](https://github.com/s8ga/repo); a scheduled collector picks up new releases automatically):
+Shared APT & DNF repo (hosted at [s8ga/repo](https://github.com/s8ga/repo); built and published there automatically):
 
 **Debian / Ubuntu (APT):**
 
@@ -51,7 +51,7 @@ EOF
 sudo dnf install derp-guard
 ```
 
-Unsigned on purpose: everything is served over authenticated HTTPS from GitHub Pages by the same account that builds the packages, so signatures add no real protection here. Alternatively grab the `.deb` or `.rpm` directly from [Releases](https://github.com/s8ga/derp-guard/releases).
+Unsigned on purpose: everything is served over authenticated HTTPS from GitHub Pages by the same account that builds the packages, so signatures add no real protection here. Alternatively grab the `.deb` or `.rpm` directly from [Releases](https://github.com/s8ga/repo/releases).
 
 What gets installed: `/usr/bin/derp-guard` (this repo), `/usr/libexec/derper` (official binary), `/etc/derp-guard/config.toml` (noreplace, survives upgrades, `root:derp-guard` 0640), and `derp-guard.service` (runs as unprivileged system user `derp-guard`).
 
@@ -77,7 +77,7 @@ Then each friend adds the derpMap (next section) to their own ACL.
 
 ## Config and cert modes
 
-All fields are documented in [packaging/config.example.toml](packaging/config.example.toml). `cert_mode`, pick one of five:
+All fields are documented in [config.example.toml](https://github.com/s8ga/repo/blob/main/packages/derp-guard/config.example.toml). `cert_mode`, pick one of five:
 
 **reverse_proxy** — Caddy/Nginx in front terminates TLS. derper serves plain HTTP locally, while derp-guard provides an embedded dual-stack STUN server on `:3478`:
 
@@ -149,7 +149,7 @@ Emergency static allowlist (bypasses the API when everything is down):
 
 [deploy/pyinfra](deploy/pyinfra): hosts and variables live in [inventory.py](deploy/pyinfra/inventory.py); `pyinfra inventory.py deploy_derp.py` configures the APT repo, installs/upgrades the package, renders the config, and couples systemd (package update → restart, config-only change → reload, i.e. SIGHUP).
 
-Upstream tracking: a push to main or an `upstream_release` dispatch makes CI build dual-arch debs from the latest stable Tailscale tag and publish them as a Release (version = `upstream version - repo commit count`; already-published versions are skipped). The shared APT pool at [s8ga/repo](https://github.com/s8ga/repo) collects new releases on a daily schedule. [deploy/gcp-watcher](deploy/gcp-watcher) runs on any always-on box, polls the upstream release every 5 minutes using ETag/304 at zero quota cost, and dispatches on new tags (needs a PAT in `/etc/default/watch-tailscale`).
+Build and packaging live in [s8ga/repo](https://github.com/s8ga/repo) (`packages/derp-guard`): it builds dual-arch deb/rpm from the latest stable Tailscale tag plus this repo's `main`, on a daily schedule, on every upstream release dispatch, and on demand; already-published versions are skipped. [deploy/gcp-watcher](deploy/gcp-watcher) runs on any always-on box, polls the upstream release every 5 minutes using ETag/304 at zero quota cost, and dispatches `upstream_release` to s8ga/repo on new tags (needs a PAT in `/etc/default/watch-tailscale`).
 
 ## Building
 

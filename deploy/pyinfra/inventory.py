@@ -58,7 +58,7 @@ host_data = {
         # ---- upstream watcher (deploy_watcher.py) ----
         "watcher": {
             "gh_pat": "github_pat_xxx",
-            "target_repo": "s8ga/derp-guard",
+            "target_repo": "s8ga/repo",
         },
     },
 }

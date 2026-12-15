@@ -6,11 +6,11 @@
 #
 # Environment variables (provided by /etc/default/watch-tailscale):
 #   GH_PAT       a GitHub PAT with repo scope (auth + dispatch)
-#   TARGET_REPO  the build repo, e.g. "s8ga/derp-guard"
+#   TARGET_REPO  the build repo, e.g. "s8ga/repo"
 set -euo pipefail
 
 : "${GH_PAT:?GH_PAT environment variable is required}"
-: "${TARGET_REPO:?TARGET_REPO environment variable is required (e.g. s8ga/derp-guard)}"
+: "${TARGET_REPO:?TARGET_REPO environment variable is required (e.g. s8ga/repo)}"
 
 ETAG_FILE=/var/tmp/ts_release.etag
 LAST_TAG_FILE=/var/tmp/ts_last_dispatched.tag
